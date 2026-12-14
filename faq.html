@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frequently asked questions — HireBridge</title><meta name="description" content="HireBridge connects talented people with great employers. Search jobs, save roles, apply in minutes and track every application.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232b3a9e'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>H</text></svg>">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><div class="wrap nav">
+<a class="logo" href="index.html"><i>H</i>Hire<span>Bridge</span></a>
+<nav id="mainNav"><a href="jobs.html">Find Jobs</a><a href="companies.html">Companies</a><a href="career-advice.html">Career Advice</a><a href="post-job.html">For Employers</a><a href="dashboard.html">Dashboard <span class="pill coral" id="savedCount">0</span></a></nav>
+<div class="nav-actions"><button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">🌙</button><span id="authSlot" style="display:flex;gap:10px"></span>
+<button class="icon-btn burger" id="burger" aria-label="Menu">☰</button></div></div></header>
+<div class="page-hero"><div class="wrap"><div class="crumb">Home / FAQ</div><h1>Frequently asked questions</h1>
+<p>Everything job seekers and employers ask us most. Search or browse by topic.</p></div></div>
+<section><div class="wrap" style="max-width:860px">
+<input id="faqQ" aria-label="Search questions" style="width:100%;padding:15px 19px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);margin-bottom:26px">
+<div id="faqList"></div>
+<div class="empty" id="faqEmpty" style="display:none"><div class="big">❓</div><h3>No matching questions</h3>
+<p>Try different words, or <a href="contact.html"><b>contact us</b></a> directly.</p></div>
+<div class="card" style="text-align:center;margin-top:34px"><h3>Still need help?</h3>
+<p class="muted">Our support team replies within one working day.</p>
+<a class="btn coral" href="contact.html">Contact support</a></div>
+</div></section>
+<script>
+const FAQS=[
+["For job seekers","Is HireBridge free for job seekers?","Yes — searching, saving jobs, applying, alerts and your dashboard are completely free, forever. We earn revenue from employers, never from candidates."],
+["For job seekers","Why does every job show a salary range?","Transparency saves everyone time. Employers must publish a real range, so you only apply to roles that fit your expectations — and negotiations start from shared facts."],
+["For job seekers","How do I track my applications?","Open your dashboard and choose “My applications”. Each application shows its status — Under review, Interview or Offer — and you can withdraw at any time."],
+["For job seekers","Can I apply for remote jobs from Bangladesh?","Absolutely. Filter by “Remote” on the jobs page. Many employers hire across time zones; each listing states location expectations clearly."],
+["For job seekers","How do job alerts work?","Create an alert from the jobs page or your dashboard with a keyword, category or location. We email new matches daily, weekly or instantly — your choice — and you can delete alerts any time."],
+["For employers","How much does posting a job cost?","Your first posting is free for 30 days. After that, single postings are $49, and hiring plans with unlimited postings and candidate search start at $149/month."],
+["For employers","How fast will I get applicants?","Most roles receive their first qualified applications within 48 hours. The average HireBridge hire takes 19 days from posting to signed offer."],
+["For employers","What does employer verification involve?","We confirm your trade licence or company registration and a company-domain email before your first post goes live. Verification usually completes within one working day."],
+["For employers","Can I edit or close a posting?","Yes — from “My job postings” in your dashboard you can close a role instantly. Edits to salary or title re-enter a quick review to keep listings trustworthy."],
+["Account & safety","How is my account data stored?","Your HireBridge account, profile, saved jobs and applications are stored securely in this browser on your device. Passwords are never stored in plain text."],
+["Account & safety","I forgot my password. What now?","Use the “Forgot password” link on the login page. Verify your account email and choose a new password in under a minute."],
+["Account & safety","How do I report a suspicious listing?","Contact us with the “Report a listing” topic and the job title. Verified-employer checks catch most issues before publishing, and reported listings are reviewed within one working day."]
+];
+document.addEventListener("DOMContentLoaded",()=>{
+ function render(){const q=$("#faqQ").value.trim().toLowerCase();
+  const list=FAQS.filter(f=>(f[0]+" "+f[1]+" "+f[2]).toLowerCase().includes(q));
+  let html="",lastCat="";
+  list.forEach(f=>{if(f[0]!==lastCat){html+=`<h2 style="margin:30px 0 16px">${f[0]}</h2>`;lastCat=f[0]}
+   html+=`<div class="faq-item"><button class="faq-q">${f[1]}<span>＋</span></button><div class="faq-a">${f[2]}</div></div>`});
+  $("#faqList").innerHTML=html;
+  $("#faqEmpty").style.display=list.length?"none":"block";
+  $$(".faq-q").forEach(b=>b.onclick=()=>{const item=b.parentElement;const open=item.classList.contains("open");
+   $$(".faq-item").forEach(i=>{i.classList.remove("open");i.querySelector(".faq-q span").textContent="＋"});
+   if(!open){item.classList.add("open");b.querySelector("span").textContent="－"}})}
+ $("#faqQ").addEventListener("input",render);render();
+});
+</script><footer><div class="wrap"><div class="foot-grid">
+<div><a class="logo" href="index.html" style="color:#fff"><i>H</i>Hire<span>Bridge</span></a>
+<p>Connecting talented people with employers who value them — across Bangladesh and remote teams worldwide since 2021.</p>
+<p>📍 Level 8, Gulshan Avenue, Dhaka 1212<br>✉️ hello@hirebridge.example<br>☎️ +880 1700-000000</p></div>
+<div><h4>Job Seekers</h4><a href="jobs.html">Browse jobs</a><a href="companies.html">Companies</a><a href="dashboard.html">My dashboard</a><a href="career-advice.html">Career advice</a><a href="signup.html">Create account</a></div>
+<div><h4>Employers</h4><a href="post-job.html">Post a job</a><a href="companies.html">Employer profiles</a><a href="about.html">Why HireBridge</a><a href="contact.html">Talk to sales</a><a href="faq.html">Pricing & FAQ</a></div>
+<div><h4>Career tips, weekly</h4><p>Salary insights, interview prep and new roles — every Tuesday, no spam.</p>
+<form class="news" id="newsForm"><input id="newsEmail" type="email" aria-label="Email address"><button class="btn coral" type="submit">Join</button></form></div>
+</div><div class="foot-bottom"><span>© 2026 HireBridge Ltd. All rights reserved.</span>
+<span><a href="about.html" style="display:inline">About</a> · <a href="contact.html" style="display:inline">Contact</a> · <a href="faq.html" style="display:inline">FAQ</a></span></div></div></footer>
+<script src="script.js"></script></body></html>

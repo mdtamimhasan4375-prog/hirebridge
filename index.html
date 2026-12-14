@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find work that works for you — HireBridge</title><meta name="description" content="HireBridge connects talented people with great employers. Search jobs, save roles, apply in minutes and track every application.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232b3a9e'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>H</text></svg>">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><div class="wrap nav">
+<a class="logo" href="index.html"><i>H</i>Hire<span>Bridge</span></a>
+<nav id="mainNav"><a href="jobs.html">Find Jobs</a><a href="companies.html">Companies</a><a href="career-advice.html">Career Advice</a><a href="post-job.html">For Employers</a><a href="dashboard.html">Dashboard <span class="pill coral" id="savedCount">0</span></a></nav>
+<div class="nav-actions"><button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">🌙</button><span id="authSlot" style="display:flex;gap:10px"></span>
+<button class="icon-btn burger" id="burger" aria-label="Menu">☰</button></div></div></header>
+<div class="hero"><div class="wrap"><div class="hero-grid"><div>
+<span class="eyebrow">★ 4.8 from 96,000+ job seekers</span>
+<h1>Find work that <em>works for you</em>.</h1>
+<p class="lead">Search verified roles with transparent salaries, apply in minutes with one profile, and track every application from first click to offer letter.</p>
+<form class="searchbar" id="heroSearch">
+<input id="hq" aria-label="Job title, skill or company">
+<select id="hloc" aria-label="Location"><option value="">All locations</option><option>Dhaka</option><option>Chattogram</option><option>Gazipur</option><option>Khulna</option><option>Remote</option></select>
+<button class="btn coral" type="submit">Search jobs</button></form>
+<div class="chips"><span style="align-self:center;color:#c9d2f2">Popular:</span>
+<button class="chip" data-q="Developer">Developer</button><button class="chip" data-q="Designer">Designer</button>
+<button class="chip" data-q="Marketing">Marketing</button><button class="chip" data-q="Remote">Remote</button>
+<button class="chip" data-q="Data">Data</button></div>
+<div class="stats">
+<div class="stat"><b data-count="18420">0</b><span>Live job openings</span></div>
+<div class="stat"><b data-count="3260">0</b><span>Hiring companies</span></div>
+<div class="stat"><b data-count="412000">0</b><span>Registered candidates</span></div>
+<div class="stat"><b data-count="58900">0</b><span>Successful hires</span></div></div>
+</div>
+<div class="hero-photo"><img src="images/hero.jpg" alt="Professionals collaborating in a bright modern office">
+<div class="float-card fc1"><b>2,340 hires</b>made this month</div>
+<div class="float-card fc2"><b>$1,450/mo</b>median salary listed</div></div>
+</div></div></div>
+
+<section><div class="wrap"><div class="sec-head"><div><h2>Explore by category</h2><p>From engineering to healthcare — pick a field and see who's hiring right now.</p></div>
+<a class="btn ghost" href="jobs.html">View all jobs →</a></div>
+<div class="grid4" id="catGrid"></div></div></section>
+
+<section style="background:var(--surface);border-block:1px solid var(--line)"><div class="wrap">
+<div class="sec-head"><div><h2>Featured jobs</h2><p>Hand-picked roles from verified employers with salary ranges shown upfront — always.</p></div>
+<a class="btn" href="jobs.html">Browse all jobs</a></div>
+<div class="grid3" id="featuredJobs"></div></div></section>
+
+<section><div class="wrap"><div class="sec-head"><div><h2>How HireBridge works</h2><p>Three steps between you and your next role.</p></div></div>
+<div class="grid3">
+<div class="card step"><h3>Build one profile</h3><p class="muted">Add your skills, experience and salary expectations once. Your profile becomes your application for every role.</p><a href="signup.html"><b>Create free account →</b></a></div>
+<div class="card step"><h3>Apply in minutes</h3><p class="muted">No re-typing your CV into endless forms. Review the role, add a short note, and apply with two clicks.</p><a href="jobs.html"><b>Find your role →</b></a></div>
+<div class="card step"><h3>Track every step</h3><p class="muted">See when employers view your application, move you to interview, or send an offer — all in one dashboard.</p><a href="dashboard.html"><b>Open dashboard →</b></a></div>
+</div></div></section>
+
+<section style="padding-top:0"><div class="wrap"><div class="sec-head"><div><h2>Companies hiring now</h2><p>Real teams, real reviews, real salary transparency.</p></div>
+<a class="btn ghost" href="companies.html">All companies →</a></div>
+<div class="grid3" id="homeCompanies"></div></div></section>
+
+<section style="padding-top:0"><div class="wrap"><div class="grid2">
+<div class="card"><h2 style="margin-top:0">Salary insights</h2><p class="muted">Median monthly salaries from 18,420 live listings this quarter.</p><div id="salaryBars"></div>
+<a class="btn ghost small" href="career-advice.html" style="margin-top:16px">Full salary guide →</a></div>
+<div><div class="card quote">“I applied on Monday, interviewed Thursday, and signed my offer the next week. Seeing the salary range upfront saved me from wasting time on roles that didn't fit.”<div class="person"><div class="avatar" style="background:#2b3a9e">AR</div><div><b>Arif Rahman</b><div class="muted">Frontend Developer, NovaTech Labs</div></div></div></div>
+<div class="card quote" style="margin-top:20px">“As a hiring manager, the quality of candidates is noticeably higher — profiles are complete and expectations are clear before the first call.”<div class="person"><div class="avatar" style="background:#0e9f8a">SK</div><div><b>Sharmin Khan</b><div class="muted">Head of People, MediLink Health</div></div></div></div></div>
+</div></div></section>
+
+<section style="padding-top:0"><div class="wrap"><div class="banner"><div>
+<h2>Hiring? Meet your next great teammate.</h2><p>Post a role in under five minutes, reach 412,000 candidates, and manage applicants in a clean pipeline. First posting is free for new employers.</p>
+<a class="btn light" href="post-job.html">Post a job — it's free</a> <a class="btn ghost" style="color:#fff;border-color:#ffffff66" href="companies.html">See employer profiles</a></div>
+<img src="images/interview.jpg" alt="Employer interviewing a candidate"></div></div></section>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const counts={};allJobs().forEach(j=>counts[j.cat]=(counts[j.cat]||0)+1);
+ $("#catGrid").innerHTML=CATEGORIES.map(([name,ico])=>`<div class="card cat-card" onclick="location.href='jobs.html?cat=${encodeURIComponent(name)}'">
+ <div class="cat-ico">${ico}</div><h3>${name}</h3><div class="muted">${(counts[name]||0)*137+420} open roles</div></div>`).join("");
+ $("#featuredJobs").innerHTML=[...allJobs()].sort((a,b)=>b.applicants-a.applicants).slice(0,6).map(jobCard).join("");
+ $("#homeCompanies").innerHTML=COMPANIES.slice(0,3).map(companyCard).join("");
+ const sal=[["Software Engineering",1850],["Product Design",1420],["Data & Analytics",1380],["Digital Marketing",720],["Operations",640],["Customer Support",470]];
+ $("#salaryBars").innerHTML=sal.map(([n,v])=>`<div class="salary-bar"><span>${n}</span><div class="progress"><i style="width:${Math.round(v/20)}%"></i></div><b>${money(v)}/mo</b></div>`).join("");
+ $("#heroSearch").onsubmit=e=>{e.preventDefault();const q=$("#hq").value.trim(),l=$("#hloc").value;
+ location.href="jobs.html?"+new URLSearchParams({q,loc:l}).toString()};
+ $$(".chip[data-q]").forEach(c=>c.onclick=()=>location.href="jobs.html?q="+encodeURIComponent(c.dataset.q));
+ $$("[data-count]").forEach(el=>{const target=+el.dataset.count;let cur=0;const step=Math.max(1,Math.round(target/60));
+ const t=setInterval(()=>{cur+=step;if(cur>=target){cur=target;clearInterval(t)}el.textContent=cur.toLocaleString()+"+"},24)});
+});
+</script><footer><div class="wrap"><div class="foot-grid">
+<div><a class="logo" href="index.html" style="color:#fff"><i>H</i>Hire<span>Bridge</span></a>
+<p>Connecting talented people with employers who value them — across Bangladesh and remote teams worldwide since 2021.</p>
+<p>📍 Level 8, Gulshan Avenue, Dhaka 1212<br>✉️ hello@hirebridge.example<br>☎️ +880 1700-000000</p></div>
+<div><h4>Job Seekers</h4><a href="jobs.html">Browse jobs</a><a href="companies.html">Companies</a><a href="dashboard.html">My dashboard</a><a href="career-advice.html">Career advice</a><a href="signup.html">Create account</a></div>
+<div><h4>Employers</h4><a href="post-job.html">Post a job</a><a href="companies.html">Employer profiles</a><a href="about.html">Why HireBridge</a><a href="contact.html">Talk to sales</a><a href="faq.html">Pricing & FAQ</a></div>
+<div><h4>Career tips, weekly</h4><p>Salary insights, interview prep and new roles — every Tuesday, no spam.</p>
+<form class="news" id="newsForm"><input id="newsEmail" type="email" aria-label="Email address"><button class="btn coral" type="submit">Join</button></form></div>
+</div><div class="foot-bottom"><span>© 2026 HireBridge Ltd. All rights reserved.</span>
+<span><a href="about.html" style="display:inline">About</a> · <a href="contact.html" style="display:inline">Contact</a> · <a href="faq.html" style="display:inline">FAQ</a></span></div></div></footer>
+<script src="script.js"></script></body></html>

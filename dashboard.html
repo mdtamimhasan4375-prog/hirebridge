@@ -1,0 +1,147 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My dashboard — HireBridge</title><meta name="description" content="HireBridge connects talented people with great employers. Search jobs, save roles, apply in minutes and track every application.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232b3a9e'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>H</text></svg>">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><div class="wrap nav">
+<a class="logo" href="index.html"><i>H</i>Hire<span>Bridge</span></a>
+<nav id="mainNav"><a href="jobs.html">Find Jobs</a><a href="companies.html">Companies</a><a href="career-advice.html">Career Advice</a><a href="post-job.html">For Employers</a><a href="dashboard.html">Dashboard <span class="pill coral" id="savedCount">0</span></a></nav>
+<div class="nav-actions"><button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">🌙</button><span id="authSlot" style="display:flex;gap:10px"></span>
+<button class="icon-btn burger" id="burger" aria-label="Menu">☰</button></div></div></header>
+<div class="page-hero"><div class="wrap"><div class="crumb">Home / Dashboard</div>
+<h1 id="dashTitle">My dashboard</h1><p id="dashSub">Your applications, saved jobs, alerts and profile in one place.</p></div></div>
+<section><div class="wrap"><div id="dashGate"></div>
+<div class="dash-grid" id="dashMain" style="display:none">
+<aside class="side-nav">
+<button data-tab="overview" class="on">📊 Overview</button>
+<button data-tab="applications">📨 My applications</button>
+<button data-tab="saved">♥ Saved jobs</button>
+<button data-tab="alerts">🔔 Job alerts</button>
+<button data-tab="profile">🧑‍💼 My profile</button>
+<button data-tab="postings">🏢 My job postings</button>
+</aside>
+<div>
+<div class="tab-pane" id="tab-overview">
+<div class="kpi-grid">
+<div class="kpi"><b id="kApps">0</b><span class="muted">Applications sent</span></div>
+<div class="kpi"><b id="kSaved">0</b><span class="muted">Saved jobs</span></div>
+<div class="kpi"><b id="kAlerts">0</b><span class="muted">Active alerts</span></div>
+<div class="kpi"><b id="kProfile">0%</b><span class="muted">Profile complete</span></div></div>
+<div class="card"><h3 style="margin-top:0">Recommended for you</h3><p class="muted" id="recWhy"></p>
+<div class="grid2" id="recJobs"></div></div>
+<div class="card" style="margin-top:20px"><h3 style="margin-top:0">Recent activity</h3><div id="activity"></div></div>
+</div>
+<div class="tab-pane" id="tab-applications" style="display:none"><div class="card">
+<h3 style="margin-top:0">My applications</h3><div id="appList"></div></div></div>
+<div class="tab-pane" id="tab-saved" style="display:none"><div class="grid2" id="savedGrid"></div>
+<div class="empty card" id="savedEmpty" style="display:none"><div class="big">♥</div><h3>No saved jobs yet</h3>
+<p>Tap the heart on any job to keep it here for later.</p><a class="btn" href="jobs.html">Browse jobs</a></div></div>
+<div class="tab-pane" id="tab-alerts" style="display:none"><div class="card">
+<h3 style="margin-top:0">Job alerts</h3><p class="muted">We email new matches for each alert. Pause or delete any time.</p>
+<div id="alertList"></div>
+<form class="form-grid" id="alertForm" style="margin-top:18px"><div class="form-2">
+<div class="field"><label>Alert keyword / category</label><input id="alLabel" required></div>
+<div class="field"><label>Frequency</label><select id="alFreq"><option>Daily</option><option>Weekly</option><option>Instant</option></select></div></div>
+<button class="btn teal" type="submit">Create alert</button></form></div></div>
+<div class="tab-pane" id="tab-profile" style="display:none"><div class="card">
+<h3 style="margin-top:0">My profile</h3><p class="muted">A complete profile gets 3× more employer responses. Everything is saved in this browser.</p>
+<form class="form-grid" id="profileForm">
+<div class="form-2"><div class="field"><label>Full name</label><input id="pfName"></div>
+<div class="field"><label>Headline</label><input id="pfHeadline"></div></div>
+<div class="form-2"><div class="field"><label>Phone</label><input id="pfPhone"></div>
+<div class="field"><label>Location</label><input id="pfLoc"></div></div>
+<div class="form-2"><div class="field"><label>Skills (comma separated)</label><input id="pfSkills"></div>
+<div class="field"><label>Expected salary ($/month)</label><input id="pfSalary" type="number" min="0"></div></div>
+<div class="field"><label>About me</label><textarea id="pfAbout" rows="4"></textarea></div>
+<div class="progress"><i id="pfBar" style="width:0"></i></div><div class="muted" id="pfLabel"></div>
+<button class="btn" type="submit">Save profile</button></form></div></div>
+<div class="tab-pane" id="tab-postings" style="display:none"><div class="card">
+<h3 style="margin-top:0">My job postings</h3><div id="postingList"></div>
+<a class="btn coral" href="post-job.html" style="margin-top:16px">+ Post another job</a></div></div>
+</div></div></div></section>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const u=currentUser();
+ if(!u){$("#dashGate").innerHTML=`<div class="empty card"><div class="big">🔐</div>
+ <h2>Log in to see your dashboard</h2><p>Track applications, saved jobs and alerts with your free HireBridge account.</p>
+ <a class="btn" href="login.html?next=dashboard.html">Log in</a> <a class="btn coral" href="signup.html">Create free account</a></div>`;return}
+ $("#dashMain").style.display="grid";
+ $("#dashTitle").textContent="Hello, "+u.name.split(" ")[0]+" 👋";
+ $("#dashSub").textContent=(u.role==="employer"?"Employer account":"Job seeker account")+" · Member since "+u.joined;
+ $$(".side-nav button").forEach(b=>b.onclick=()=>{
+  $$(".side-nav button").forEach(x=>x.classList.toggle("on",x===b));
+  $$(".tab-pane").forEach(p=>p.style.display=p.id==="tab-"+b.dataset.tab?"block":"none")});
+ function profilePct(){const p=store.get("hb_profile",{});
+  const fields=["headline","phone","loc","skills","salary","about"];
+  return Math.round(fields.filter(f=>p[f]).length/fields.length*100)}
+ function paint(){
+  const apps=store.get("hb_applications",[]),saved=savedJobs(),alerts=store.get("hb_alerts",[]);
+  $("#kApps").textContent=apps.length;$("#kSaved").textContent=saved.length;
+  $("#kAlerts").textContent=alerts.length;$("#kProfile").textContent=profilePct()+"%";
+  const prof=store.get("hb_profile",{});
+  const skills=(prof.skills||"").toLowerCase().split(",").map(s=>s.trim()).filter(Boolean);
+  let rec=allJobs().filter(j=>!apps.some(a=>a.jobId===j.id));
+  if(skills.length)rec.sort((a,b)=>b.skills.filter(s=>skills.includes(s.toLowerCase())).length-a.skills.filter(s=>skills.includes(s.toLowerCase())).length);
+  else rec.sort((a,b)=>a.posted-b.posted);
+  $("#recWhy").textContent=skills.length?"Matched to your profile skills: "+prof.skills:"Newest roles — add skills to your profile for personalised matches.";
+  $("#recJobs").innerHTML=rec.slice(0,4).map(jobCard).join("");
+  const acts=[];
+  apps.slice(0,3).forEach(a=>acts.push(["📨","Applied to <b>"+a.title+"</b> at "+a.company,a.date]));
+  saved.slice(0,2).forEach(id=>{const j=allJobs().find(x=>x.id===id);if(j)acts.push(["♥","Saved <b>"+j.title+"</b>",""])});
+  alerts.slice(0,2).forEach(a=>acts.push(["🔔","Alert active: <b>"+a.label+"</b>",""]));
+  $("#activity").innerHTML=acts.length?acts.map(a=>`<div class="kv"><span>${a[0]} ${a[1]}</span><b>${a[2]}</b></div>`).join("")
+   :'<p class="muted">No activity yet — apply to your first role and it will appear here.</p>';
+  const pill=s=>s==="Offer"?"green":s==="Interview"?"blue":s==="Under review"?"amber":"grey";
+  $("#appList").innerHTML=apps.length?`<table><tr><th>Role</th><th>Applied</th><th>Status</th><th></th></tr>`+
+   apps.map((a,i)=>`<tr><td><b><a href="job.html?id=${a.jobId}">${a.title}</a></b><div class="muted">${a.company} · ${a.loc} · ${a.salary}/mo</div></td>
+   <td>${a.date}</td><td><span class="pill ${pill(a.status)}">${a.status}</span></td>
+   <td><button class="btn small ghost" onclick="withdrawApp(${i})">Withdraw</button></td></tr>`).join("")+"</table>"
+   :'<div class="empty"><div class="big">📨</div><h3>No applications yet</h3><p>Your applications and their status will live here.</p><a class="btn" href="jobs.html">Find a job</a></div>';
+  const savedList=allJobs().filter(j=>saved.includes(j.id));
+  $("#savedGrid").innerHTML=savedList.map(jobCard).join("");
+  $("#savedEmpty").style.display=savedList.length?"none":"block";
+  $("#alertList").innerHTML=alerts.length?alerts.map((a,i)=>`<div class="kv"><span>🔔 <b>${a.label}</b> <span class="muted">(${a.freq})</span></span>
+   <button class="btn small ghost" onclick="deleteAlert(${i})">Delete</button></div>`).join("")
+   :'<p class="muted">No alerts yet. Create one below or from the jobs page.</p>';
+  const posted=store.get("hb_posted",[]);
+  $("#postingList").innerHTML=posted.length?posted.map((j,i)=>`<div class="kv"><span><b><a href="job.html?id=${j.id}">${j.title}</a></b>
+   <span class="muted">· ${j.companyName||""} · ${money(j.min)}–${money(j.max)}/mo · ${j.applicants} applicants</span></span>
+   <button class="btn small ghost" onclick="deletePosting(${i})">Close role</button></div>`).join("")
+   :'<p class="muted">You have not posted any jobs yet. Your first posting is free.</p>';
+ }
+ window.withdrawApp=i=>{const apps=store.get("hb_applications",[]);const a=apps.splice(i,1)[0];
+  store.set("hb_applications",apps);toast("Application withdrawn: "+a.title);paint()};
+ window.deleteAlert=i=>{const alerts=store.get("hb_alerts",[]);alerts.splice(i,1);
+  store.set("hb_alerts",alerts);toast("Alert deleted");paint()};
+ window.deletePosting=i=>{const posted=store.get("hb_posted",[]);const j=posted.splice(i,1)[0];
+  store.set("hb_posted",posted);toast("Role closed: "+j.title);paint()};
+ $("#alertForm").onsubmit=e=>{e.preventDefault();
+  const alerts=store.get("hb_alerts",[]);
+  alerts.push({label:$("#alLabel").value.trim(),freq:$("#alFreq").value,created:new Date().toISOString().slice(0,10)});
+  store.set("hb_alerts",alerts);e.target.reset();toast("Job alert created 🔔");paint()};
+ const prof=store.get("hb_profile",{});
+ $("#pfName").value=u.name;$("#pfHeadline").value=prof.headline||"";$("#pfPhone").value=prof.phone||"";
+ $("#pfLoc").value=prof.loc||"";$("#pfSkills").value=prof.skills||"";
+ $("#pfSalary").value=prof.salary||"";$("#pfAbout").value=prof.about||"";
+ function pfPaint(){const pct=profilePct();$("#pfBar").style.width=pct+"%";
+  $("#pfLabel").textContent="Profile "+pct+"% complete"+(pct===100?" — excellent, employers love this ✓":"")}
+ pfPaint();
+ $("#profileForm").onsubmit=e=>{e.preventDefault();
+  store.set("hb_profile",{headline:$("#pfHeadline").value.trim(),phone:$("#pfPhone").value.trim(),
+   loc:$("#pfLoc").value.trim(),skills:$("#pfSkills").value.trim(),
+   salary:$("#pfSalary").value,about:$("#pfAbout").value.trim()});
+  const users=store.get("hb_users",[]);const me=users.find(x=>x.email===u.email);
+  if(me&&$("#pfName").value.trim()){me.name=$("#pfName").value.trim();store.set("hb_users",users)}
+  toast("Profile saved ✓");pfPaint();paint()};
+ paint();
+});
+</script><footer><div class="wrap"><div class="foot-grid">
+<div><a class="logo" href="index.html" style="color:#fff"><i>H</i>Hire<span>Bridge</span></a>
+<p>Connecting talented people with employers who value them — across Bangladesh and remote teams worldwide since 2021.</p>
+<p>📍 Level 8, Gulshan Avenue, Dhaka 1212<br>✉️ hello@hirebridge.example<br>☎️ +880 1700-000000</p></div>
+<div><h4>Job Seekers</h4><a href="jobs.html">Browse jobs</a><a href="companies.html">Companies</a><a href="dashboard.html">My dashboard</a><a href="career-advice.html">Career advice</a><a href="signup.html">Create account</a></div>
+<div><h4>Employers</h4><a href="post-job.html">Post a job</a><a href="companies.html">Employer profiles</a><a href="about.html">Why HireBridge</a><a href="contact.html">Talk to sales</a><a href="faq.html">Pricing & FAQ</a></div>
+<div><h4>Career tips, weekly</h4><p>Salary insights, interview prep and new roles — every Tuesday, no spam.</p>
+<form class="news" id="newsForm"><input id="newsEmail" type="email" aria-label="Email address"><button class="btn coral" type="submit">Join</button></form></div>
+</div><div class="foot-bottom"><span>© 2026 HireBridge Ltd. All rights reserved.</span>
+<span><a href="about.html" style="display:inline">About</a> · <a href="contact.html" style="display:inline">Contact</a> · <a href="faq.html" style="display:inline">FAQ</a></span></div></div></footer>
+<script src="script.js"></script></body></html>

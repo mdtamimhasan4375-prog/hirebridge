@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log in — HireBridge</title><meta name="description" content="HireBridge connects talented people with great employers. Search jobs, save roles, apply in minutes and track every application.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232b3a9e'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>H</text></svg>">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><div class="wrap nav">
+<a class="logo" href="index.html"><i>H</i>Hire<span>Bridge</span></a>
+<nav id="mainNav"><a href="jobs.html">Find Jobs</a><a href="companies.html">Companies</a><a href="career-advice.html">Career Advice</a><a href="post-job.html">For Employers</a><a href="dashboard.html">Dashboard <span class="pill coral" id="savedCount">0</span></a></nav>
+<div class="nav-actions"><button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">🌙</button><span id="authSlot" style="display:flex;gap:10px"></span>
+<button class="icon-btn burger" id="burger" aria-label="Menu">☰</button></div></div></header>
+<section><div class="wrap"><div class="auth-wrap"><div class="auth-card">
+<h1 style="margin:0 0 6px;font-size:30px">Welcome back</h1>
+<p class="muted">Log in to track applications, saved jobs and alerts.</p>
+<form class="form-grid" id="loginForm">
+<div class="field"><label>Email address</label><input id="liEmail" type="email" required autocomplete="email"></div>
+<div class="field"><label>Password</label><input id="liPw" type="password" required autocomplete="current-password"></div>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="liRemember" checked style="width:17px;height:17px"> Remember me</label>
+<a href="forgot.html"><b>Forgot password?</b></a></div>
+<div class="err" id="liErr"></div>
+<button class="btn" type="submit" style="width:100%">Log in</button>
+<p class="muted" style="text-align:center;margin:0">New to HireBridge? <a href="signup.html"><b>Create a free account</b></a></p>
+</form></div></div></div></section>
+<script>
+function validEmail(e){return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)}
+</script>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const p=new URLSearchParams(location.search);
+ $("#loginForm").onsubmit=e=>{e.preventDefault();
+  const email=$("#liEmail").value.trim().toLowerCase(),pw=$("#liPw").value,err=$("#liErr");
+  if(!validEmail(email)){err.textContent="Please enter a valid email address.";return}
+  const u=store.get("hb_users",[]).find(x=>x.email===email);
+  if(!u){err.textContent="No account found for this email — create a free account instead.";return}
+  if(hashPw(pw,u.salt)!==u.pwHash){err.textContent="Incorrect password. Please try again or reset it.";return}
+  store.set("hb_session",{email,remember:$("#liRemember").checked});
+  toast("Welcome back, "+u.name.split(" ")[0]+" 👋");
+  setTimeout(()=>location.href=p.get("next")||"dashboard.html",800)};
+});
+</script><footer><div class="wrap"><div class="foot-grid">
+<div><a class="logo" href="index.html" style="color:#fff"><i>H</i>Hire<span>Bridge</span></a>
+<p>Connecting talented people with employers who value them — across Bangladesh and remote teams worldwide since 2021.</p>
+<p>📍 Level 8, Gulshan Avenue, Dhaka 1212<br>✉️ hello@hirebridge.example<br>☎️ +880 1700-000000</p></div>
+<div><h4>Job Seekers</h4><a href="jobs.html">Browse jobs</a><a href="companies.html">Companies</a><a href="dashboard.html">My dashboard</a><a href="career-advice.html">Career advice</a><a href="signup.html">Create account</a></div>
+<div><h4>Employers</h4><a href="post-job.html">Post a job</a><a href="companies.html">Employer profiles</a><a href="about.html">Why HireBridge</a><a href="contact.html">Talk to sales</a><a href="faq.html">Pricing & FAQ</a></div>
+<div><h4>Career tips, weekly</h4><p>Salary insights, interview prep and new roles — every Tuesday, no spam.</p>
+<form class="news" id="newsForm"><input id="newsEmail" type="email" aria-label="Email address"><button class="btn coral" type="submit">Join</button></form></div>
+</div><div class="foot-bottom"><span>© 2026 HireBridge Ltd. All rights reserved.</span>
+<span><a href="about.html" style="display:inline">About</a> · <a href="contact.html" style="display:inline">Contact</a> · <a href="faq.html" style="display:inline">FAQ</a></span></div></div></footer>
+<script src="script.js"></script></body></html>

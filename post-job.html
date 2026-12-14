@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Post a job — HireBridge</title><meta name="description" content="HireBridge connects talented people with great employers. Search jobs, save roles, apply in minutes and track every application.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232b3a9e'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>H</text></svg>">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><div class="wrap nav">
+<a class="logo" href="index.html"><i>H</i>Hire<span>Bridge</span></a>
+<nav id="mainNav"><a href="jobs.html">Find Jobs</a><a href="companies.html">Companies</a><a href="career-advice.html">Career Advice</a><a href="post-job.html">For Employers</a><a href="dashboard.html">Dashboard <span class="pill coral" id="savedCount">0</span></a></nav>
+<div class="nav-actions"><button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">🌙</button><span id="authSlot" style="display:flex;gap:10px"></span>
+<button class="icon-btn burger" id="burger" aria-label="Menu">☰</button></div></div></header>
+<div class="page-hero"><div class="wrap"><div class="crumb">Home / For Employers</div><h1>Post a job, meet great people</h1>
+<p>Reach 412,000 candidates with transparent listings that attract serious applicants. Your first posting is free — it goes live the moment you publish.</p></div></div>
+<section><div class="wrap"><div class="detail-grid"><div class="card">
+<h2 style="margin-top:0">Job details</h2>
+<form class="form-grid" id="postForm">
+<div class="form-2"><div class="field"><label>Job title *</label><input id="pjTitle" required></div>
+<div class="field"><label>Company name *</label><input id="pjCompany" required></div></div>
+<div class="form-2"><div class="field"><label>Category *</label><select id="pjCat"></select></div>
+<div class="field"><label>Location *</label><select id="pjLoc"><option>Dhaka</option><option>Chattogram</option><option>Gazipur</option><option>Khulna</option><option>Remote</option></select></div></div>
+<div class="form-2"><div class="field"><label>Work mode</label><select id="pjMode"><option>Hybrid</option><option>Remote</option><option>On-site</option></select></div>
+<div class="field"><label>Job type</label><select id="pjType"><option>Full-time</option><option>Part-time</option><option>Contract</option></select></div></div>
+<div class="form-2"><div class="field"><label>Experience level</label><select id="pjLevel"><option>Entry-level</option><option>Mid-level</option><option>Senior</option></select></div>
+<div class="field"><label>Skills (comma separated) *</label><input id="pjSkills" required></div></div>
+<div class="form-2"><div class="field"><label>Salary min ($/month) *</label><input id="pjMin" type="number" min="50" required></div>
+<div class="field"><label>Salary max ($/month) *</label><input id="pjMax" type="number" min="50" required></div></div>
+<div class="field"><label>Job description *</label><textarea id="pjDesc" rows="5" required></textarea></div>
+<div class="field"><label>Requirements (one per line)</label><textarea id="pjReq" rows="4"></textarea></div>
+<div class="err" id="postErr"></div>
+<button class="btn coral" type="submit">Publish job — free</button>
+<p class="muted" style="font-size:13.5px;margin:0">By publishing you agree to show a salary range and respond to shortlisted candidates within seven working days.</p>
+</form></div>
+<aside><div class="card side-card"><h3 style="margin-top:0">Live preview</h3><div id="preview"></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+<h3>Why employers choose HireBridge</h3>
+<ul class="muted" style="padding-left:18px"><li>3× more qualified applicants vs. generic boards</li>
+<li>Salary transparency filters mismatched expectations</li>
+<li>Applicant pipeline with status tracking</li>
+<li>Verified employer badge builds trust</li></ul>
+<div class="kv"><span>Average time to hire</span><b>19 days</b></div>
+<div class="kv"><span>Candidate pool</span><b>412,000</b></div>
+<div class="kv"><span>Employer rating</span><b>★ 4.8 / 5</b></div></div></aside>
+</div></div></section>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+ $("#pjCat").innerHTML=CATEGORIES.map(c=>`<option>${c[0]}</option>`).join("");
+ const u=currentUser(); if(u&&u.role==="employer")$("#pjCompany").value=u.company||"";
+ function preview(){
+  const t=$("#pjTitle").value.trim()||"Your job title",co=$("#pjCompany").value.trim()||"Your company";
+  const mn=+$("#pjMin").value||0,mx=+$("#pjMax").value||0;
+  $("#preview").innerHTML=`<article class="job-card" style="box-shadow:none">
+  <div class="job-top"><div class="mono" style="background:#2b3a9e">${co.split(" ").map(w=>w[0]||"").slice(0,2).join("").toUpperCase()}</div>
+  <div><h3>${t}</h3><div class="muted">${co}</div></div></div>
+  <div class="tags"><span class="tag hot">Today</span><span class="tag green">${$("#pjMode").value}</span><span class="tag">${$("#pjType").value}</span><span class="tag">${$("#pjLevel").value}</span></div>
+  <div class="job-meta"><span>📍 ${$("#pjLoc").value}</span><span>🏢 ${$("#pjCat").value}</span></div>
+  <div class="job-foot"><span class="salary">${mn?money(mn):"$—"}–${mx?money(mx):"$—"}<span class="muted" style="font-size:13px"> /month</span></span>
+  <span class="btn small">View & Apply</span></div></article>`}
+ $$("#postForm input,#postForm select,#postForm textarea").forEach(el=>el.addEventListener("input",preview));preview();
+ $("#postForm").onsubmit=e=>{e.preventDefault();
+  const u2=currentUser();
+  if(!u2){toast("Create a free employer account to publish");setTimeout(()=>location.href="signup.html?role=employer&next=post-job.html",900);return}
+  const mn=+$("#pjMin").value,mx=+$("#pjMax").value,desc=$("#pjDesc").value.trim();
+  if(mx<mn){$("#postErr").textContent="Maximum salary must be at least the minimum salary.";return}
+  if(desc.length<80){$("#postErr").textContent="Please write a fuller description (at least 80 characters) so candidates understand the role.";return}
+  const id="job-"+Date.now().toString(36);
+  const job={id,title:$("#pjTitle").value.trim(),company:"custom-"+id,companyName:$("#pjCompany").value.trim(),
+   cat:$("#pjCat").value,loc:$("#pjLoc").value,mode:$("#pjMode").value,type:$("#pjType").value,level:$("#pjLevel").value,
+   min:mn,max:mx,posted:0,applicants:0,mine:true,
+   skills:$("#pjSkills").value.split(",").map(s=>s.trim()).filter(Boolean).slice(0,6),
+   desc,req:$("#pjReq").value.split("\n").map(s=>s.trim()).filter(Boolean)};
+  if(!job.req.length)job.req=["Relevant experience for the role","Strong communication skills","Ownership and reliability"];
+  COMPANIES.push({id:job.company,name:job.companyName,industry:job.cat,hq:job.loc,size:"—",founded:new Date().getFullYear(),rating:4.5,reviews:0,color:"#2b3a9e",img:"images/office.jpg",about:desc,perks:["Competitive salary","Growth opportunities"]});
+  const posted=store.get("hb_posted",[]);posted.unshift(job);store.set("hb_posted",posted);
+  toast("Your job is live on HireBridge 🎉");
+  setTimeout(()=>location.href="jobs.html?q="+encodeURIComponent(job.title),1000)};
+});
+</script><footer><div class="wrap"><div class="foot-grid">
+<div><a class="logo" href="index.html" style="color:#fff"><i>H</i>Hire<span>Bridge</span></a>
+<p>Connecting talented people with employers who value them — across Bangladesh and remote teams worldwide since 2021.</p>
+<p>📍 Level 8, Gulshan Avenue, Dhaka 1212<br>✉️ hello@hirebridge.example<br>☎️ +880 1700-000000</p></div>
+<div><h4>Job Seekers</h4><a href="jobs.html">Browse jobs</a><a href="companies.html">Companies</a><a href="dashboard.html">My dashboard</a><a href="career-advice.html">Career advice</a><a href="signup.html">Create account</a></div>
+<div><h4>Employers</h4><a href="post-job.html">Post a job</a><a href="companies.html">Employer profiles</a><a href="about.html">Why HireBridge</a><a href="contact.html">Talk to sales</a><a href="faq.html">Pricing & FAQ</a></div>
+<div><h4>Career tips, weekly</h4><p>Salary insights, interview prep and new roles — every Tuesday, no spam.</p>
+<form class="news" id="newsForm"><input id="newsEmail" type="email" aria-label="Email address"><button class="btn coral" type="submit">Join</button></form></div>
+</div><div class="foot-bottom"><span>© 2026 HireBridge Ltd. All rights reserved.</span>
+<span><a href="about.html" style="display:inline">About</a> · <a href="contact.html" style="display:inline">Contact</a> · <a href="faq.html" style="display:inline">FAQ</a></span></div></div></footer>
+<script src="script.js"></script></body></html>

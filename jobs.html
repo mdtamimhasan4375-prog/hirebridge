@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Browse jobs — HireBridge</title><meta name="description" content="HireBridge connects talented people with great employers. Search jobs, save roles, apply in minutes and track every application.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232b3a9e'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>H</text></svg>">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><div class="wrap nav">
+<a class="logo" href="index.html"><i>H</i>Hire<span>Bridge</span></a>
+<nav id="mainNav"><a href="jobs.html">Find Jobs</a><a href="companies.html">Companies</a><a href="career-advice.html">Career Advice</a><a href="post-job.html">For Employers</a><a href="dashboard.html">Dashboard <span class="pill coral" id="savedCount">0</span></a></nav>
+<div class="nav-actions"><button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">🌙</button><span id="authSlot" style="display:flex;gap:10px"></span>
+<button class="icon-btn burger" id="burger" aria-label="Menu">☰</button></div></div></header>
+<div class="page-hero"><div class="wrap"><div class="crumb">Home / Jobs</div><h1>Find your next role</h1>
+<p>Every listing shows its salary range. Filter by category, location and work mode, save the roles you love, and set an alert so new matches find you.</p></div></div>
+<section><div class="wrap">
+<div class="filters">
+<div class="field"><label>Keyword</label><input id="fq" aria-label="Keyword"></div>
+<div class="field"><label>Category</label><select id="fcat"><option value="">All categories</option></select></div>
+<div class="field"><label>Location</label><select id="floc"><option value="">All locations</option><option>Dhaka</option><option>Chattogram</option><option>Gazipur</option><option>Khulna</option><option>Remote</option></select></div>
+<div class="field"><label>Minimum salary ($/month)</label><select id="fsal"><option value="0">Any salary</option><option value="500">$500+</option><option value="800">$800+</option><option value="1200">$1,200+</option><option value="1800">$1,800+</option></select></div>
+</div>
+<div class="toggle-row" id="modeRow">
+<button class="toggle on" data-mode="">All modes</button><button class="toggle" data-mode="Remote">🌍 Remote</button>
+<button class="toggle" data-mode="Hybrid">🏠 Hybrid</button><button class="toggle" data-mode="On-site">🏢 On-site</button>
+<button class="toggle" data-type="Full-time">Full-time</button><button class="toggle" data-type="Part-time">Part-time</button>
+<button class="toggle" data-type="Contract">Contract</button>
+<button class="toggle" id="clearFilters">↺ Clear filters</button></div>
+<div class="toolbar"><b id="resultCount"></b>
+<span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<button class="btn teal small" id="alertBtn">🔔 Create job alert</button>
+<label class="muted" for="sortSel">Sort by</label>
+<select id="sortSel"><option value="new">Newest first</option><option value="salary">Highest salary</option><option value="popular">Most applicants</option><option value="az">Title A–Z</option></select></span></div>
+<div class="grid3" id="jobGrid"></div>
+<div class="empty" id="noJobs" style="display:none"><div class="big">🔍</div><h3>No roles match those filters</h3>
+<p>Try widening the salary range or clearing a filter — new roles are added every day.</p>
+<button class="btn" onclick="document.querySelector('#clearFilters').click()">Clear all filters</button></div>
+</div></section>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const p=new URLSearchParams(location.search);
+ $("#fcat").innerHTML='<option value="">All categories</option>'+CATEGORIES.map(c=>`<option>${c[0]}</option>`).join("");
+ if(p.get("q"))$("#fq").value=p.get("q"); if(p.get("loc"))$("#floc").value=p.get("loc"); if(p.get("cat"))$("#fcat").value=p.get("cat");
+ let mode="",type="";
+ function render(){
+  const q=$("#fq").value.trim().toLowerCase(),cat=$("#fcat").value,loc=$("#floc").value,sal=+$("#fsal").value;
+  let list=allJobs().filter(j=>{
+   const c=company(j.company);
+   const hay=(j.title+" "+c.name+" "+j.cat+" "+j.skills.join(" ")+" "+j.loc).toLowerCase();
+   return (!q||hay.includes(q))&&(!cat||j.cat===cat)&&(!loc||j.loc===loc||(loc==="Remote"&&j.mode==="Remote"))
+     &&j.max>=sal&&(!mode||j.mode===mode)&&(!type||j.type===type)});
+  const s=$("#sortSel").value;
+  if(s==="new")list.sort((a,b)=>a.posted-b.posted); if(s==="salary")list.sort((a,b)=>b.max-a.max);
+  if(s==="popular")list.sort((a,b)=>b.applicants-a.applicants); if(s==="az")list.sort((a,b)=>a.title.localeCompare(b.title));
+  $("#jobGrid").innerHTML=list.map(jobCard).join("");
+  $("#noJobs").style.display=list.length?"none":"block";
+  $("#resultCount").textContent=list.length+" role"+(list.length===1?"":"s")+" found";
+ }
+ ["fq","fcat","floc","fsal","sortSel"].forEach(id=>$("#"+id).addEventListener("input",render));
+ $$("#modeRow .toggle[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;
+  $$("#modeRow .toggle[data-mode]").forEach(x=>x.classList.toggle("on",x===b));render()});
+ $$("#modeRow .toggle[data-type]").forEach(b=>b.onclick=()=>{type=type===b.dataset.type?"":b.dataset.type;
+  $$("#modeRow .toggle[data-type]").forEach(x=>x.classList.toggle("on",x.dataset.type===type));render()});
+ $("#clearFilters").onclick=()=>{$("#fq").value="";$("#fcat").value="";$("#floc").value="";$("#fsal").value="0";mode="";type="";
+  $$("#modeRow .toggle").forEach(x=>x.classList.toggle("on",x.dataset.mode===""));render();toast("Filters cleared")};
+ $("#alertBtn").onclick=()=>{
+  const u=currentUser(); if(!u){toast("Log in to create job alerts");setTimeout(()=>location.href="login.html?next=jobs.html",800);return}
+  const alerts=store.get("hb_alerts",[]);
+  const label=[$("#fq").value.trim(),$("#fcat").value,$("#floc").value,mode].filter(Boolean).join(" · ")||"All new jobs";
+  if(alerts.some(a=>a.label===label)){toast("That alert already exists in your dashboard");return}
+  alerts.push({label,freq:"Daily",created:new Date().toISOString().slice(0,10)});store.set("hb_alerts",alerts);
+  toast("Job alert created: "+label)};
+ render();
+});
+</script><footer><div class="wrap"><div class="foot-grid">
+<div><a class="logo" href="index.html" style="color:#fff"><i>H</i>Hire<span>Bridge</span></a>
+<p>Connecting talented people with employers who value them — across Bangladesh and remote teams worldwide since 2021.</p>
+<p>📍 Level 8, Gulshan Avenue, Dhaka 1212<br>✉️ hello@hirebridge.example<br>☎️ +880 1700-000000</p></div>
+<div><h4>Job Seekers</h4><a href="jobs.html">Browse jobs</a><a href="companies.html">Companies</a><a href="dashboard.html">My dashboard</a><a href="career-advice.html">Career advice</a><a href="signup.html">Create account</a></div>
+<div><h4>Employers</h4><a href="post-job.html">Post a job</a><a href="companies.html">Employer profiles</a><a href="about.html">Why HireBridge</a><a href="contact.html">Talk to sales</a><a href="faq.html">Pricing & FAQ</a></div>
+<div><h4>Career tips, weekly</h4><p>Salary insights, interview prep and new roles — every Tuesday, no spam.</p>
+<form class="news" id="newsForm"><input id="newsEmail" type="email" aria-label="Email address"><button class="btn coral" type="submit">Join</button></form></div>
+</div><div class="foot-bottom"><span>© 2026 HireBridge Ltd. All rights reserved.</span>
+<span><a href="about.html" style="display:inline">About</a> · <a href="contact.html" style="display:inline">Contact</a> · <a href="faq.html" style="display:inline">FAQ</a></span></div></div></footer>
+<script src="script.js"></script></body></html>

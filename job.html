@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job details — HireBridge</title><meta name="description" content="HireBridge connects talented people with great employers. Search jobs, save roles, apply in minutes and track every application.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232b3a9e'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>H</text></svg>">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><div class="wrap nav">
+<a class="logo" href="index.html"><i>H</i>Hire<span>Bridge</span></a>
+<nav id="mainNav"><a href="jobs.html">Find Jobs</a><a href="companies.html">Companies</a><a href="career-advice.html">Career Advice</a><a href="post-job.html">For Employers</a><a href="dashboard.html">Dashboard <span class="pill coral" id="savedCount">0</span></a></nav>
+<div class="nav-actions"><button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">🌙</button><span id="authSlot" style="display:flex;gap:10px"></span>
+<button class="icon-btn burger" id="burger" aria-label="Menu">☰</button></div></div></header>
+<section style="padding-top:40px"><div class="wrap"><div class="crumb" style="color:var(--muted)"><a href="jobs.html">← Back to jobs</a></div>
+<div class="detail-grid" style="margin-top:18px"><div>
+<div class="card" id="jobHead"></div>
+<div class="card prose" id="jobBody" style="margin-top:20px"></div>
+<h2 style="margin:36px 0 18px">Similar roles</h2><div class="grid2" id="similar"></div>
+</div>
+<aside><div class="card side-card" id="applyCard"></div>
+<div class="card" id="companyMini" style="margin-top:20px"></div></aside>
+</div></div></section>
+<div class="modal-bg" id="applyModal"><div class="modal">
+<h3 id="applyTitle">Apply</h3><p class="muted" id="applySub"></p>
+<form class="form-grid" id="applyForm">
+<div class="form-2"><div class="field"><label>Full name</label><input id="apName" required></div>
+<div class="field"><label>Email</label><input id="apEmail" type="email" required></div></div>
+<div class="form-2"><div class="field"><label>Phone</label><input id="apPhone" required></div>
+<div class="field"><label>Expected salary ($/month)</label><input id="apSalary" type="number" min="0" required></div></div>
+<div class="field"><label>Cover note</label><textarea id="apNote" rows="4" required></textarea></div>
+<div class="field"><label>Portfolio / LinkedIn URL (optional)</label><input id="apLink" type="url"></div>
+<div class="err" id="applyErr"></div>
+<div style="display:flex;gap:10px"><button class="btn coral" type="submit" style="flex:1">Submit application</button>
+<button class="btn ghost" type="button" id="applyCancel">Cancel</button></div>
+</form></div></div>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const id=new URLSearchParams(location.search).get("id");
+ const j=allJobs().find(x=>x.id===id)||allJobs()[0]; const c=company(j.company);
+ document.title=j.title+" at "+c.name+" — HireBridge";
+ $("#jobHead").innerHTML=`<div class="job-top"><div class="mono" style="background:${c.color};width:64px;height:64px;font-size:23px">${c.name.split(" ").map(w=>w[0]).slice(0,2).join("")}</div>
+ <div><h1 style="margin:0;font-size:30px;line-height:1.2">${j.title}</h1>
+ <div class="muted"><a href="company.html?id=${c.id}"><b>${c.name}</b></a> · <span class="rating">★ ${c.rating}</span> (${c.reviews.toLocaleString()} reviews)</div></div>
+ <button class="save-btn ${isSaved(j.id)?"saved":""}" aria-label="Save job" onclick="toggleSave('${j.id}',this)">${isSaved(j.id)?"♥":"♡"}</button></div>
+ <div class="tags" style="margin-top:16px"><span class="tag hot">${postedLabel(j.posted)}</span><span class="tag green">${j.mode}</span>
+ <span class="tag">${j.type}</span><span class="tag">${j.level}</span><span class="tag">${j.cat}</span></div>
+ <div class="job-meta" style="margin-top:12px"><span>📍 ${j.loc}</span><span>👥 ${j.applicants} applicants</span><span>🗓 Apply by ${new Date(Date.now()+21*864e5).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</span></div>`;
+ $("#jobBody").innerHTML=`<h3 style="margin-top:0">About the role</h3><p>${j.desc}</p>
+ <p>You will join a team that values ownership, honest feedback and steady growth. We review applications on a rolling basis and respond to every shortlisted candidate within seven working days.</p>
+ <h3>What you'll need</h3><ul>${j.req.map(r=>"<li>"+r+"</li>").join("")}</ul>
+ <h3>Skills for this role</h3><div class="tags">${j.skills.map(s=>`<span class="tag">${s}</span>`).join("")}</div>
+ <h3>Benefits & perks</h3><ul>${(c.perks||[]).map(p=>"<li>"+p+"</li>").join("")}<li>Two annual salary reviews</li><li>Paid leave from day one</li></ul>
+ <h3>How hiring works</h3><ul><li><b>Application review</b> — within 7 working days</li>
+ <li><b>Intro call</b> — 30 minutes with the hiring team</li>
+ <li><b>Skills interview</b> — practical conversation, no trick questions</li>
+ <li><b>Offer</b> — written offer with full salary and benefits breakdown</li></ul>`;
+ const apps=store.get("hb_applications",[]); const applied=apps.find(a=>a.jobId===j.id);
+ $("#applyCard").innerHTML=`<div class="salary" style="font-size:24px">${money(j.min)}–${money(j.max)}<span class="muted" style="font-size:14px;font-weight:600"> /month</span></div>
+ <div style="margin:14px 0">
+ <div class="kv"><span>Location</span><b>${j.loc} (${j.mode})</b></div>
+ <div class="kv"><span>Job type</span><b>${j.type}</b></div>
+ <div class="kv"><span>Experience</span><b>${j.level}</b></div>
+ <div class="kv"><span>Category</span><b>${j.cat}</b></div>
+ <div class="kv"><span>Applicants</span><b>${j.applicants}</b></div></div>
+ ${applied?`<div class="pill green" style="display:block;text-align:center;padding:12px">✓ Applied on ${applied.date} — ${applied.status}</div>
+ <a class="btn ghost" href="dashboard.html" style="width:100%;margin-top:12px">Track in dashboard</a>`
+ :`<button class="btn coral" id="applyBtn" style="width:100%">Apply now</button>
+ <p class="muted" style="font-size:13.5px;text-align:center">Takes about 2 minutes with your HireBridge profile.</p>`}
+ <button class="btn ghost" id="shareBtn" style="width:100%">🔗 Share this job</button>`;
+ $("#companyMini").innerHTML=`<h3 style="margin-top:0">About ${c.name}</h3><p class="muted">${c.about}</p>
+ <div class="kv"><span>Industry</span><b>${c.industry}</b></div><div class="kv"><span>Headquarters</span><b>${c.hq}</b></div>
+ <div class="kv"><span>Company size</span><b>${c.size} people</b></div><div class="kv"><span>Founded</span><b>${c.founded}</b></div>
+ <a class="btn ghost small" href="company.html?id=${c.id}" style="margin-top:14px">All jobs at ${c.name}</a>`;
+ $("#similar").innerHTML=allJobs().filter(x=>x.id!==j.id&&(x.cat===j.cat||x.company===j.company)).slice(0,4).map(jobCard).join("")
+   ||allJobs().filter(x=>x.id!==j.id).slice(0,4).map(jobCard).join("");
+ const sb=$("#shareBtn"); if(sb)sb.onclick=async()=>{const url=location.href;
+  try{await navigator.clipboard.writeText(url);toast("Job link copied — share it anywhere")}catch(e){toast(url)}};
+ const ab=$("#applyBtn");
+ if(ab)ab.onclick=()=>{const u=currentUser();
+  if(!u){toast("Log in or create a free account to apply");setTimeout(()=>location.href="login.html?next="+encodeURIComponent("job.html?id="+j.id),900);return}
+  $("#applyTitle").textContent="Apply — "+j.title;$("#applySub").textContent=c.name+" · "+j.loc+" · "+money(j.min)+"–"+money(j.max)+"/month";
+  const prof=store.get("hb_profile",{});
+  $("#apName").value=u.name;$("#apEmail").value=u.email;$("#apPhone").value=prof.phone||"";
+  $("#apSalary").value=Math.round((j.min+j.max)/2);
+  $("#applyModal").classList.add("open")};
+ $("#applyCancel").onclick=()=>$("#applyModal").classList.remove("open");
+ $("#applyModal").addEventListener("click",e=>{if(e.target.id==="applyModal")e.target.classList.remove("open")});
+ $("#applyForm").onsubmit=e=>{e.preventDefault();
+  const note=$("#apNote").value.trim();
+  if(note.length<30){$("#applyErr").textContent="Please write a cover note of at least 30 characters — tell them why you fit.";return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("#apEmail").value.trim())){$("#applyErr").textContent="Please enter a valid email address.";return}
+  const apps2=store.get("hb_applications",[]);
+  apps2.unshift({jobId:j.id,title:j.title,company:c.name,loc:j.loc,salary:money(j.min)+"–"+money(j.max),
+   date:new Date().toISOString().slice(0,10),status:"Under review",note});
+  store.set("hb_applications",apps2);
+  const prof=store.get("hb_profile",{});prof.phone=$("#apPhone").value.trim();store.set("hb_profile",prof);
+  $("#applyModal").classList.remove("open");
+  toast("Application sent to "+c.name+" — track it in your dashboard 🎉");
+  setTimeout(()=>location.reload(),1100)};
+});
+</script><footer><div class="wrap"><div class="foot-grid">
+<div><a class="logo" href="index.html" style="color:#fff"><i>H</i>Hire<span>Bridge</span></a>
+<p>Connecting talented people with employers who value them — across Bangladesh and remote teams worldwide since 2021.</p>
+<p>📍 Level 8, Gulshan Avenue, Dhaka 1212<br>✉️ hello@hirebridge.example<br>☎️ +880 1700-000000</p></div>
+<div><h4>Job Seekers</h4><a href="jobs.html">Browse jobs</a><a href="companies.html">Companies</a><a href="dashboard.html">My dashboard</a><a href="career-advice.html">Career advice</a><a href="signup.html">Create account</a></div>
+<div><h4>Employers</h4><a href="post-job.html">Post a job</a><a href="companies.html">Employer profiles</a><a href="about.html">Why HireBridge</a><a href="contact.html">Talk to sales</a><a href="faq.html">Pricing & FAQ</a></div>
+<div><h4>Career tips, weekly</h4><p>Salary insights, interview prep and new roles — every Tuesday, no spam.</p>
+<form class="news" id="newsForm"><input id="newsEmail" type="email" aria-label="Email address"><button class="btn coral" type="submit">Join</button></form></div>
+</div><div class="foot-bottom"><span>© 2026 HireBridge Ltd. All rights reserved.</span>
+<span><a href="about.html" style="display:inline">About</a> · <a href="contact.html" style="display:inline">Contact</a> · <a href="faq.html" style="display:inline">FAQ</a></span></div></div></footer>
+<script src="script.js"></script></body></html>

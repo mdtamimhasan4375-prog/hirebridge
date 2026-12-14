@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Companies hiring — HireBridge</title><meta name="description" content="HireBridge connects talented people with great employers. Search jobs, save roles, apply in minutes and track every application.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232b3a9e'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>H</text></svg>">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><div class="wrap nav">
+<a class="logo" href="index.html"><i>H</i>Hire<span>Bridge</span></a>
+<nav id="mainNav"><a href="jobs.html">Find Jobs</a><a href="companies.html">Companies</a><a href="career-advice.html">Career Advice</a><a href="post-job.html">For Employers</a><a href="dashboard.html">Dashboard <span class="pill coral" id="savedCount">0</span></a></nav>
+<div class="nav-actions"><button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">🌙</button><span id="authSlot" style="display:flex;gap:10px"></span>
+<button class="icon-btn burger" id="burger" aria-label="Menu">☰</button></div></div></header>
+<div class="page-hero"><div class="wrap"><div class="crumb">Home / Companies</div><h1>Companies worth working for</h1>
+<p>Every employer on HireBridge is verified, shows salary ranges, and commits to responding to shortlisted candidates.</p></div></div>
+<section><div class="wrap">
+<div class="toolbar"><b id="coCount"></b><span style="display:flex;gap:10px;flex-wrap:wrap">
+<input id="coQ" aria-label="Search companies" style="padding:11px 15px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text)">
+<select id="coSort"><option value="rating">Highest rated</option><option value="jobs">Most open roles</option><option value="az">Name A–Z</option></select></span></div>
+<div class="grid3" id="coGrid"></div></div></section>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+ function render(){const q=$("#coQ").value.trim().toLowerCase();
+  let list=COMPANIES.filter(c=>(c.name+" "+c.industry+" "+c.hq).toLowerCase().includes(q));
+  const s=$("#coSort").value;
+  if(s==="rating")list.sort((a,b)=>b.rating-a.rating);
+  if(s==="az")list.sort((a,b)=>a.name.localeCompare(b.name));
+  if(s==="jobs")list.sort((a,b)=>allJobs().filter(j=>j.company===b.id).length-allJobs().filter(j=>j.company===a.id).length);
+  $("#coGrid").innerHTML=list.map(companyCard).join("")||'<div class="empty"><div class="big">🏢</div><h3>No companies match</h3><p>Try a different search term.</p></div>';
+  $("#coCount").textContent=list.length+" verified employers";}
+ $("#coQ").addEventListener("input",render);$("#coSort").addEventListener("input",render);render();
+});
+</script><footer><div class="wrap"><div class="foot-grid">
+<div><a class="logo" href="index.html" style="color:#fff"><i>H</i>Hire<span>Bridge</span></a>
+<p>Connecting talented people with employers who value them — across Bangladesh and remote teams worldwide since 2021.</p>
+<p>📍 Level 8, Gulshan Avenue, Dhaka 1212<br>✉️ hello@hirebridge.example<br>☎️ +880 1700-000000</p></div>
+<div><h4>Job Seekers</h4><a href="jobs.html">Browse jobs</a><a href="companies.html">Companies</a><a href="dashboard.html">My dashboard</a><a href="career-advice.html">Career advice</a><a href="signup.html">Create account</a></div>
+<div><h4>Employers</h4><a href="post-job.html">Post a job</a><a href="companies.html">Employer profiles</a><a href="about.html">Why HireBridge</a><a href="contact.html">Talk to sales</a><a href="faq.html">Pricing & FAQ</a></div>
+<div><h4>Career tips, weekly</h4><p>Salary insights, interview prep and new roles — every Tuesday, no spam.</p>
+<form class="news" id="newsForm"><input id="newsEmail" type="email" aria-label="Email address"><button class="btn coral" type="submit">Join</button></form></div>
+</div><div class="foot-bottom"><span>© 2026 HireBridge Ltd. All rights reserved.</span>
+<span><a href="about.html" style="display:inline">About</a> · <a href="contact.html" style="display:inline">Contact</a> · <a href="faq.html" style="display:inline">FAQ</a></span></div></div></footer>
+<script src="script.js"></script></body></html>

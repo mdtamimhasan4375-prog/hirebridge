@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Company profile — HireBridge</title><meta name="description" content="HireBridge connects talented people with great employers. Search jobs, save roles, apply in minutes and track every application.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232b3a9e'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>H</text></svg>">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><div class="wrap nav">
+<a class="logo" href="index.html"><i>H</i>Hire<span>Bridge</span></a>
+<nav id="mainNav"><a href="jobs.html">Find Jobs</a><a href="companies.html">Companies</a><a href="career-advice.html">Career Advice</a><a href="post-job.html">For Employers</a><a href="dashboard.html">Dashboard <span class="pill coral" id="savedCount">0</span></a></nav>
+<div class="nav-actions"><button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">🌙</button><span id="authSlot" style="display:flex;gap:10px"></span>
+<button class="icon-btn burger" id="burger" aria-label="Menu">☰</button></div></div></header>
+<div id="coHero"></div>
+<section><div class="wrap"><div class="detail-grid"><div>
+<div class="card prose" id="coAbout"></div>
+<h2 style="margin:36px 0 18px" id="openTitle">Open roles</h2>
+<div class="grid2" id="coJobs"></div></div>
+<aside><div class="card side-card" id="coFacts"></div>
+<div class="card" style="margin-top:20px"><h3 style="margin-top:0">Never miss a role here</h3>
+<p class="muted">Get an alert the moment this company posts a new job.</p>
+<button class="btn teal" id="followBtn" style="width:100%">🔔 Follow company</button></div></aside>
+</div></div></section>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const id=new URLSearchParams(location.search).get("id");
+ const c=COMPANIES.find(x=>x.id===id)||COMPANIES[0];
+ document.title=c.name+" — HireBridge";
+ const jobs=allJobs().filter(j=>j.company===c.id);
+ $("#coHero").innerHTML=`<div class="page-hero"><div class="wrap"><div class="crumb"><a href="companies.html">← All companies</a></div>
+ <div style="display:flex;gap:20px;align-items:center;margin-top:16px;flex-wrap:wrap">
+ <div class="mono" style="background:${c.color};width:78px;height:78px;font-size:30px">${c.name.split(" ").map(w=>w[0]).slice(0,2).join("")}</div>
+ <div><h1 style="margin:0">${c.name}</h1><p style="margin:6px 0 0">${c.industry} · ${c.hq} · <span class="rating">★ ${c.rating}</span> from ${c.reviews.toLocaleString()} employee reviews</p></div></div>
+ </div></div>`;
+ $("#coAbout").innerHTML=`<img src="${c.img}" alt="${c.name} team at work" style="border-radius:14px;height:300px;width:100%;object-fit:cover">
+ <h3>About ${c.name}</h3><p>${c.about}</p>
+ <p>We hire for curiosity and craft, invest in mentorship from your first week, and publish salary bands for every role so expectations are clear before you apply.</p>
+ <h3>Life here</h3><ul>${c.perks.map(p=>"<li>"+p+"</li>").join("")}</ul>
+ <h3>What employees say</h3>
+ <p>“Clear goals, kind managers, and real room to grow. The best onboarding I have experienced.” — <b>Verified employee review</b></p>
+ <p>“Salary reviews actually happen on schedule, and internal moves are encouraged.” — <b>Verified employee review</b></p>`;
+ $("#openTitle").textContent="Open roles at "+c.name+" ("+jobs.length+")";
+ $("#coJobs").innerHTML=jobs.length?jobs.map(jobCard).join("")
+  :'<div class="empty card"><div class="big">📭</div><h3>No open roles right now</h3><p>Follow the company and we will alert you when a role opens.</p></div>';
+ $("#coFacts").innerHTML=`<h3 style="margin-top:0">Company facts</h3>
+ <div class="kv"><span>Industry</span><b>${c.industry}</b></div><div class="kv"><span>Headquarters</span><b>${c.hq}</b></div>
+ <div class="kv"><span>Size</span><b>${c.size} people</b></div><div class="kv"><span>Founded</span><b>${c.founded}</b></div>
+ <div class="kv"><span>Rating</span><b>★ ${c.rating} / 5</b></div><div class="kv"><span>Open roles</span><b>${jobs.length}</b></div>`;
+ const follows=store.get("hb_follows",[]);
+ const fb=$("#followBtn");
+ const paint=()=>{fb.textContent=follows.includes(c.id)?"✓ Following — alerts on":"🔔 Follow company"};
+ paint();
+ fb.onclick=()=>{const u=currentUser();if(!u){toast("Log in to follow companies");setTimeout(()=>location.href="login.html?next="+encodeURIComponent("company.html?id="+c.id),800);return}
+  const i=follows.indexOf(c.id);
+  if(i>=0){follows.splice(i,1);toast("Unfollowed "+c.name)}else{follows.push(c.id);toast("Following "+c.name+" — new roles will alert you")}
+  store.set("hb_follows",follows);paint()};
+});
+</script><footer><div class="wrap"><div class="foot-grid">
+<div><a class="logo" href="index.html" style="color:#fff"><i>H</i>Hire<span>Bridge</span></a>
+<p>Connecting talented people with employers who value them — across Bangladesh and remote teams worldwide since 2021.</p>
+<p>📍 Level 8, Gulshan Avenue, Dhaka 1212<br>✉️ hello@hirebridge.example<br>☎️ +880 1700-000000</p></div>
+<div><h4>Job Seekers</h4><a href="jobs.html">Browse jobs</a><a href="companies.html">Companies</a><a href="dashboard.html">My dashboard</a><a href="career-advice.html">Career advice</a><a href="signup.html">Create account</a></div>
+<div><h4>Employers</h4><a href="post-job.html">Post a job</a><a href="companies.html">Employer profiles</a><a href="about.html">Why HireBridge</a><a href="contact.html">Talk to sales</a><a href="faq.html">Pricing & FAQ</a></div>
+<div><h4>Career tips, weekly</h4><p>Salary insights, interview prep and new roles — every Tuesday, no spam.</p>
+<form class="news" id="newsForm"><input id="newsEmail" type="email" aria-label="Email address"><button class="btn coral" type="submit">Join</button></form></div>
+</div><div class="foot-bottom"><span>© 2026 HireBridge Ltd. All rights reserved.</span>
+<span><a href="about.html" style="display:inline">About</a> · <a href="contact.html" style="display:inline">Contact</a> · <a href="faq.html" style="display:inline">FAQ</a></span></div></div></footer>
+<script src="script.js"></script></body></html>

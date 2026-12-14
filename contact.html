@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact us — HireBridge</title><meta name="description" content="HireBridge connects talented people with great employers. Search jobs, save roles, apply in minutes and track every application.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232b3a9e'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>H</text></svg>">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><div class="wrap nav">
+<a class="logo" href="index.html"><i>H</i>Hire<span>Bridge</span></a>
+<nav id="mainNav"><a href="jobs.html">Find Jobs</a><a href="companies.html">Companies</a><a href="career-advice.html">Career Advice</a><a href="post-job.html">For Employers</a><a href="dashboard.html">Dashboard <span class="pill coral" id="savedCount">0</span></a></nav>
+<div class="nav-actions"><button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">🌙</button><span id="authSlot" style="display:flex;gap:10px"></span>
+<button class="icon-btn burger" id="burger" aria-label="Menu">☰</button></div></div></header>
+<div class="page-hero"><div class="wrap"><div class="crumb">Home / Contact</div><h1>Talk to a human</h1>
+<p>Questions about your account, a job post, or hiring with HireBridge — we reply within one working day.</p></div></div>
+<section><div class="wrap"><div class="detail-grid">
+<div class="card"><h2 style="margin-top:0">Send us a message</h2>
+<form class="form-grid" id="contactForm">
+<div class="form-2"><div class="field"><label>Your name</label><input id="ctName" required></div>
+<div class="field"><label>Email address</label><input id="ctEmail" type="email" required></div></div>
+<div class="field"><label>Topic</label><select id="ctTopic"><option>My account</option><option>Applying for jobs</option><option>Posting a job / employer sales</option><option>Report a listing</option><option>Press & partnerships</option><option>Something else</option></select></div>
+<div class="field"><label>Message</label><textarea id="ctMsg" rows="6" required></textarea></div>
+<div class="err" id="ctErr"></div>
+<button class="btn coral" type="submit">Send message</button></form>
+<div id="ctDone"></div></div>
+<aside><div class="card side-card"><h3 style="margin-top:0">Contact details</h3>
+<div class="kv"><span>Office</span><b>Level 8, Gulshan Avenue, Dhaka 1212</b></div>
+<div class="kv"><span>Email</span><b>hello@hirebridge.example</b></div>
+<div class="kv"><span>Phone</span><b>+880 1700-000000</b></div>
+<div class="kv"><span>Hours</span><b>Sun–Thu, 9:00–18:00 (GMT+6)</b></div>
+<img src="images/office.jpg" alt="HireBridge office" style="border-radius:14px;height:190px;width:100%;object-fit:cover;margin-top:18px">
+<p class="muted">Prefer self-service? Most answers live in our <a href="faq.html"><b>FAQ</b></a>.</p></div></aside>
+</div></div></section>
+<script>
+function validEmail(e){return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)}
+</script>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const u=currentUser(); if(u){$("#ctName").value=u.name;$("#ctEmail").value=u.email}
+ $("#contactForm").onsubmit=e=>{e.preventDefault();
+  const msg=$("#ctMsg").value.trim();
+  if(!validEmail($("#ctEmail").value.trim())){$("#ctErr").textContent="Please enter a valid email address.";return}
+  if(msg.length<20){$("#ctErr").textContent="Please write a little more (at least 20 characters) so we can help properly.";return}
+  const ref="HB-"+Date.now().toString(36).toUpperCase();
+  const msgs=store.get("hb_messages",[]);
+  msgs.push({ref,name:$("#ctName").value.trim(),email:$("#ctEmail").value.trim(),
+   topic:$("#ctTopic").value,msg,date:new Date().toISOString().slice(0,10)});
+  store.set("hb_messages",msgs);
+  e.target.reset();
+  $("#ctDone").innerHTML=`<div class="pill green" style="display:block;padding:16px;margin-top:18px;text-align:center">
+  ✓ Message received — reference <b>${ref}</b>. We reply within one working day.</div>`;
+  toast("Message sent — reference "+ref)};
+});
+</script><footer><div class="wrap"><div class="foot-grid">
+<div><a class="logo" href="index.html" style="color:#fff"><i>H</i>Hire<span>Bridge</span></a>
+<p>Connecting talented people with employers who value them — across Bangladesh and remote teams worldwide since 2021.</p>
+<p>📍 Level 8, Gulshan Avenue, Dhaka 1212<br>✉️ hello@hirebridge.example<br>☎️ +880 1700-000000</p></div>
+<div><h4>Job Seekers</h4><a href="jobs.html">Browse jobs</a><a href="companies.html">Companies</a><a href="dashboard.html">My dashboard</a><a href="career-advice.html">Career advice</a><a href="signup.html">Create account</a></div>
+<div><h4>Employers</h4><a href="post-job.html">Post a job</a><a href="companies.html">Employer profiles</a><a href="about.html">Why HireBridge</a><a href="contact.html">Talk to sales</a><a href="faq.html">Pricing & FAQ</a></div>
+<div><h4>Career tips, weekly</h4><p>Salary insights, interview prep and new roles — every Tuesday, no spam.</p>
+<form class="news" id="newsForm"><input id="newsEmail" type="email" aria-label="Email address"><button class="btn coral" type="submit">Join</button></form></div>
+</div><div class="foot-bottom"><span>© 2026 HireBridge Ltd. All rights reserved.</span>
+<span><a href="about.html" style="display:inline">About</a> · <a href="contact.html" style="display:inline">Contact</a> · <a href="faq.html" style="display:inline">FAQ</a></span></div></div></footer>
+<script src="script.js"></script></body></html>

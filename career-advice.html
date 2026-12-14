@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Career advice — HireBridge</title><meta name="description" content="HireBridge connects talented people with great employers. Search jobs, save roles, apply in minutes and track every application.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232b3a9e'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>H</text></svg>">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><div class="wrap nav">
+<a class="logo" href="index.html"><i>H</i>Hire<span>Bridge</span></a>
+<nav id="mainNav"><a href="jobs.html">Find Jobs</a><a href="companies.html">Companies</a><a href="career-advice.html">Career Advice</a><a href="post-job.html">For Employers</a><a href="dashboard.html">Dashboard <span class="pill coral" id="savedCount">0</span></a></nav>
+<div class="nav-actions"><button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">🌙</button><span id="authSlot" style="display:flex;gap:10px"></span>
+<button class="icon-btn burger" id="burger" aria-label="Menu">☰</button></div></div></header>
+<div class="page-hero"><div class="wrap"><div class="crumb">Home / Career Advice</div><h1>Career advice that gets results</h1>
+<p>Salary data, interview preparation and practical guides from recruiters who hire every week.</p></div></div>
+<section><div class="wrap">
+<div class="toolbar"><b>Guides & articles</b><input id="artQ" aria-label="Search articles" style="padding:11px 15px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text)"></div>
+<div class="grid3" id="artGrid"></div>
+<div class="empty" id="noArt" style="display:none"><div class="big">📰</div><h3>No articles match</h3><p>Try “salary”, “interview” or “CV”.</p></div>
+</div></section>
+<section style="padding-top:0"><div class="wrap"><div class="grid2">
+<div class="card"><h2 style="margin-top:0">2026 salary guide</h2><p class="muted">Median monthly pay from live HireBridge listings, by field and level.</p>
+<table><tr><th>Field</th><th>Entry</th><th>Mid</th><th>Senior</th></tr>
+<tr><td>Software Engineering</td><td>$850</td><td>$1,650</td><td>$2,700</td></tr>
+<tr><td>Product Design</td><td>$600</td><td>$1,250</td><td>$2,100</td></tr>
+<tr><td>Data & Analytics</td><td>$650</td><td>$1,300</td><td>$2,200</td></tr>
+<tr><td>Digital Marketing</td><td>$420</td><td>$780</td><td>$1,450</td></tr>
+<tr><td>Operations</td><td>$400</td><td>$720</td><td>$1,300</td></tr>
+<tr><td>Customer Support</td><td>$350</td><td>$540</td><td>$900</td></tr></table></div>
+<div class="card"><h2 style="margin-top:0">Interview readiness checklist</h2><p class="muted">Tick items off — your progress is saved on this device.</p>
+<div id="checkList"></div><div class="progress" style="margin-top:16px"><i id="checkBar" style="width:0"></i></div>
+<p class="muted" id="checkLabel"></p></div>
+</div></div></section>
+<div class="modal-bg" id="artModal"><div class="modal"><h3 id="artTitle"></h3><p class="muted" id="artMeta"></p>
+<div id="artBody" class="prose"></div>
+<button class="btn" id="artClose" style="margin-top:18px">Close article</button></div></div>
+<script>
+const ARTICLES=[
+{t:"How to negotiate your salary (without burning the bridge)",cat:"Salary",mins:6,img:"images/handshake.jpg",body:["Research first: use the salary ranges on every HireBridge listing to anchor your number in market data, not hope.","State your range once, calmly, with the evidence behind it — your experience, scarce skills and competing processes.","Negotiate the whole package: signing bonus, review timing, remote days and learning budget all carry real value.","Get the final offer in writing before you resign anywhere. A verbal promise is not an offer."]},
+{t:"The 2-page CV that recruiters actually read",cat:"CV & Profile",mins:5,img:"images/laptop.jpg",body:["Lead with impact: numbers beat adjectives. “Cut report time 60%” outranks “hard-working team player” every time.","Mirror the job post's language honestly — if they ask for stakeholder management and you have done it, say those words.","Keep it to two pages, one clean font, and clear section headings a tired recruiter can scan in eight seconds.","Your HireBridge profile is your living CV — keep skills and salary expectations current so matches stay relevant."]},
+{t:"Answering “Tell me about yourself” like a pro",cat:"Interviews",mins:4,img:"images/interview.jpg",body:["Use the present–past–future arc: what you do now, the experience that built you, and why this role is the logical next step.","Keep it under two minutes. Interviewers decide quickly; give them a story, not a chronology.","End by connecting your story to their problem — the role exists because something needs solving.","Practise out loud twice. Reading silently is not rehearsal."]},
+{t:"Remote work: standing out in a global applicant pool",cat:"Remote",mins:7,img:"images/remote.jpg",body:["Remote employers hire for written communication. Your cover note is the first proof of it — make it crisp.","Show async habits: documented decisions, clear status updates, and comfort with tools like Notion, Slack and Linear.","Time-zone overlap matters. State your working hours and overlap explicitly in your profile.","A reliable setup — quiet space, backup internet, good microphone — is part of the job. Say you have it."]},
+{t:"Switching careers after 30: a realistic roadmap",cat:"Career Change",mins:8,img:"images/career.jpg",body:["Map transferable skills first. Operations, communication and domain knowledge travel further than you think.","Build proof in public: a small portfolio, freelance project or certification beats a year of private study.","Target bridge roles — positions that use half your old expertise and half the new field.","Expect a lateral move, not a leap. The second role in the new field is where salary recovers."]},
+{t:"What hiring managers check in the first 30 seconds",cat:"Interviews",mins:5,img:"images/discussion.jpg",body:["Relevance: does your headline and recent experience match the role they are filling today?","Evidence: numbers, outcomes and named tools signal you have done the work, not just studied it.","Trajectory: steady growth or thoughtful moves read better than unexplained jumps.","Care: a tailored cover note shows you chose this company, not every company."]}
+];
+document.addEventListener("DOMContentLoaded",()=>{
+ function render(){const q=$("#artQ").value.trim().toLowerCase();
+  const list=ARTICLES.map((a,i)=>({...a,i})).filter(a=>(a.t+" "+a.cat).toLowerCase().includes(q));
+  $("#artGrid").innerHTML=list.map(a=>`<article class="card article-card"><img src="${a.img}" alt="">
+  <span class="pill blue">${a.cat}</span> <span class="muted">${a.mins} min read</span>
+  <h3>${a.t}</h3><button class="btn small ghost" onclick="openArticle(${a.i})">Read article →</button></article>`).join("");
+  $("#noArt").style.display=list.length?"none":"block"}
+ $("#artQ").addEventListener("input",render);render();
+ window.openArticle=i=>{const a=ARTICLES[i];$("#artTitle").textContent=a.t;
+  $("#artMeta").textContent=a.cat+" · "+a.mins+" minute read · HireBridge Career Team";
+  $("#artBody").innerHTML=a.body.map(p=>"<p>"+p+"</p>").join("");
+  $("#artModal").classList.add("open")};
+ $("#artClose").onclick=()=>$("#artModal").classList.remove("open");
+ $("#artModal").addEventListener("click",e=>{if(e.target.id==="artModal")e.target.classList.remove("open")});
+ const items=["Research the company and its recent news","Prepare three stories using STAR (Situation, Task, Action, Result)","Practise your salary range with market evidence","Test your camera, microphone and internet","Prepare five thoughtful questions for them","Plan your route / join the call 10 minutes early","Send a thank-you note within 24 hours"];
+ let done=store.get("hb_checklist",[]);
+ function paintCheck(){
+  $("#checkList").innerHTML=items.map((t,i)=>`<label style="display:flex;gap:11px;padding:10px 0;border-bottom:1px dashed var(--line);cursor:pointer">
+  <input type="checkbox" data-i="${i}" ${done.includes(i)?"checked":""} style="width:19px;height:19px"> <span>${t}</span></label>`).join("");
+  $$("#checkList input").forEach(cb=>cb.onchange=()=>{const i=+cb.dataset.i;
+   done=cb.checked?[...done,i]:done.filter(x=>x!==i);store.set("hb_checklist",done);paintCheck();
+   if(done.length===items.length)toast("Checklist complete — you're interview-ready 🎉")});
+  const pct=Math.round(done.length/items.length*100);
+  $("#checkBar").style.width=pct+"%";$("#checkLabel").textContent=done.length+" of "+items.length+" done ("+pct+"%)"}
+ paintCheck();
+});
+</script><footer><div class="wrap"><div class="foot-grid">
+<div><a class="logo" href="index.html" style="color:#fff"><i>H</i>Hire<span>Bridge</span></a>
+<p>Connecting talented people with employers who value them — across Bangladesh and remote teams worldwide since 2021.</p>
+<p>📍 Level 8, Gulshan Avenue, Dhaka 1212<br>✉️ hello@hirebridge.example<br>☎️ +880 1700-000000</p></div>
+<div><h4>Job Seekers</h4><a href="jobs.html">Browse jobs</a><a href="companies.html">Companies</a><a href="dashboard.html">My dashboard</a><a href="career-advice.html">Career advice</a><a href="signup.html">Create account</a></div>
+<div><h4>Employers</h4><a href="post-job.html">Post a job</a><a href="companies.html">Employer profiles</a><a href="about.html">Why HireBridge</a><a href="contact.html">Talk to sales</a><a href="faq.html">Pricing & FAQ</a></div>
+<div><h4>Career tips, weekly</h4><p>Salary insights, interview prep and new roles — every Tuesday, no spam.</p>
+<form class="news" id="newsForm"><input id="newsEmail" type="email" aria-label="Email address"><button class="btn coral" type="submit">Join</button></form></div>
+</div><div class="foot-bottom"><span>© 2026 HireBridge Ltd. All rights reserved.</span>
+<span><a href="about.html" style="display:inline">About</a> · <a href="contact.html" style="display:inline">Contact</a> · <a href="faq.html" style="display:inline">FAQ</a></span></div></div></footer>
+<script src="script.js"></script></body></html>
